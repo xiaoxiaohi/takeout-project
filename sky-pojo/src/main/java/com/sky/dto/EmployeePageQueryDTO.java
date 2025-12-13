@@ -1,6 +1,7 @@
 package com.sky.dto;
 
 import lombok.Data;
+import lombok.NonNull;
 
 import java.io.Serializable;
 

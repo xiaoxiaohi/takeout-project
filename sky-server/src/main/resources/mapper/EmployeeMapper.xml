@@ -2,4 +2,27 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
 <mapper namespace="com.sky.mapper.EmployeeMapper">
+    <sql id="Base_Column_List">
+        id, username, name, password, phone, sex, id_number, status, create_time, update_time, create_user, update_user
+    </sql>
+<!--    <delete id=""></delete>-->
+    <!--查询员工信息-->
+    <select id="getRecords" resultType="com.sky.entity.Employee">
+        select <include refid="Base_Column_List"/>
+            from employee
+        <if test="pageQuery.name != null and pageQuery.name.trim() != ''">
+            where name like concat('%', #{pageQuery.name}, '%')
+        </if>
+        limit #{offset}, #{pageQuery.pageSize}   
+    </select>
+    
+    
+<!--     根据名字获取总记录数-->
+    <select id="getTotal" resultType="long">
+        select count(*)
+            from employee
+        <if test="name != null and name.trim() != ''">
+            where name like concat('%', #{name}, '%')
+        </if>
+    </select>
 </mapper>

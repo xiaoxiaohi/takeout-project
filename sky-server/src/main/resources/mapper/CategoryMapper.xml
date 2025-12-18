@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.sky.mapper.CategoryMapper">
+
+
+    <sql id="Base_Column_List">
+        id, type, name, sort, status, create_Time, update_Time, create_User, update_User
+    </sql>
+
+    <!--    分类分页查询-->
+    <select id="pageQuery" resultType="com.sky.entity.Category">
+        select <include refid="Base_Column_List"/>
+            from category
+        <where>
+            <if test="type != null">
+                and type = #{type}
+            </if>
+            <if test="name != null">
+                and name like concat('%',#{name},'%')
+            </if>
+        </where>
+        order by sort
+    </select>
+<!--    根据类型查询-->
+    <select id="typeQuery" resultType="com.sky.entity.Category">
+        select <include refid="Base_Column_List"/> from category
+        <where>
+            <if test="type != null">
+                and type = #{type}
+            </if>
+        </where>
+        order by sort
+    </select>
+<!--    更新分类信息-->
+    <update id="update">
+        update category
+        <set>
+            <if test="name != null">name = #{name},</if>
+            <if test="sort != null">sort = #{sort},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="type !=null">type = #{type},</if>
+            update_time = #{updateTime},
+            update_user = #{updateUser}
+        </set>
+        where id = #{id}
+    </update>
+</mapper>

@@ -24,4 +24,6 @@ public class MessageConstant {
     public static final String ORDER_STATUS_ERROR = "订单状态错误";
     public static final String ORDER_NOT_FOUND = "订单不存在";
     public static final String OPERATION_SCUCCESS = "操作成功";
+    //用户名存在
+    public static final String NAME_EXIST = "名称已存在";
 }

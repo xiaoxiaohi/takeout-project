@@ -66,11 +66,11 @@ public interface EmployeeMapper {
      * @param updateUserId
      * @param updateTime
      */
-    @Update("update employee set username=#{username}, name=#{name}, " +
-            "phone=#{phone}, sex=#{sex}, id_number=#{idNumber}, " +
+    @Update("update employee set username=#{employeeDTO.username}, name=#{employeeDTO.name}, " +
+            "phone=#{employeeDTO.phone}, sex=#{employeeDTO.sex}, id_number=#{employeeDTO.idNumber}, " +
             "update_user=#{updateUserId} ,update_time=#{updateTime} " +
-            "where id=#{id}")
-    void update(EmployeeDTO employeeDTO, Long updateUserId, LocalDateTime updateTime);
+            "where id=#{employeeDTO.id}")
+    void update(@Param("employeeDTO") EmployeeDTO employeeDTO, @Param("updateUserId") Long updateUserId, @Param("updateTime") LocalDateTime updateTime);
 
     /**
      * 修改密码

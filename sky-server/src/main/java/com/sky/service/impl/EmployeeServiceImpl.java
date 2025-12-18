@@ -1,14 +1,15 @@
 package com.sky.service.impl;
 
+import com.sky.annotation.AutoFill;
 import com.sky.constant.MessageConstant;
 import com.sky.constant.PasswordConstant;
 import com.sky.constant.StatusConstant;
-import com.sky.context.BaseContext;
 import com.sky.dto.EmployeeDTO;
 import com.sky.dto.EmployeeLoginDTO;
 import com.sky.dto.EmployeePageQueryDTO;
 import com.sky.dto.PasswordEditDTO;
 import com.sky.entity.Employee;
+import com.sky.enumeration.OperationType;
 import com.sky.exception.AccountLockedException;
 import com.sky.exception.AccountNotFoundException;
 import com.sky.exception.PasswordErrorException;
@@ -20,7 +21,7 @@ import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.time.LocalDateTime;
+
 
 @Service
 @Slf4j
@@ -81,18 +82,6 @@ public class EmployeeServiceImpl implements EmployeeService {
         //TODO 需要进行md5加密
         employee.setPassword(PasswordConstant.DEFAULT_PASSWORD);
 
-        //设置创建时间
-        employee.setCreateTime(LocalDateTime.now());
-
-        //设置更新时间
-        employee.setUpdateTime(LocalDateTime.now());
-
-        //设置创建人
-        employee.setCreateUser(BaseContext.getCurrentId());
-
-        //设置修改人
-        employee.setUpdateUser(BaseContext.getCurrentId());
-
         employeeMapper.save(employee);
     }
 
@@ -133,12 +122,11 @@ public class EmployeeServiceImpl implements EmployeeService {
      * @param id
      */
     @Override
+    @AutoFill(OperationType.UPDATE)
     public void startOrStop(Integer status, Long id) {
         Employee employee = Employee.builder()
                 .status(status)
                 .id(id)
-                .updateUser(BaseContext.getCurrentId())
-                .updateTime(LocalDateTime.now())
                 .build();
         employeeMapper.startOrStop(employee);
     }
@@ -150,8 +138,9 @@ public class EmployeeServiceImpl implements EmployeeService {
      */
     @Override
     public void update(EmployeeDTO employeeDTO) {
-
-        employeeMapper.update(employeeDTO,BaseContext.getCurrentId(),LocalDateTime.now());
+        Employee employee =new Employee();
+        BeanUtils.copyProperties(employeeDTO, employee);
+        employeeMapper.update(employee);
     }
 
     /**
@@ -168,7 +157,8 @@ public class EmployeeServiceImpl implements EmployeeService {
         if (!employee.getPassword().equals(passwordEditDTO.getOldPassword())){
             throw new PasswordErrorException(MessageConstant.PASSWORD_ERROR);
         }
-        employeeMapper.editPassword(passwordEditDTO,LocalDateTime.now());
+        employee.setPassword(passwordEditDTO.getNewPassword());
+        employeeMapper.editPassword(employee);
 
     }
 }

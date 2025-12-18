@@ -86,6 +86,11 @@ public class CategoryController {
         return Result.success();
     }
 
+    /**
+     * 删除分类
+     * @param id
+     * @return
+     */
     @DeleteMapping()
     @ApiOperation("删除分类")
     public Result delete(@RequestParam Long id){

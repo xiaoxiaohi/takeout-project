@@ -1,12 +1,11 @@
 package com.sky.mapper;
 
-import com.sky.dto.EmployeeDTO;
+import com.sky.annotation.AutoFill;
 import com.sky.dto.EmployeePageQueryDTO;
-import com.sky.dto.PasswordEditDTO;
 import com.sky.entity.Employee;
+import com.sky.enumeration.OperationType;
 import org.apache.ibatis.annotations.*;
 
-import java.time.LocalDateTime;
 import java.util.List;
 
 @Mapper
@@ -29,6 +28,7 @@ public interface EmployeeMapper {
             "values " +
             "(#{username}, #{name}, #{password}, #{phone}, #{sex}, #{idNumber},  #{createTime}, " +
             "#{updateTime}, #{createUser}, #{updateUser})")
+    @AutoFill(OperationType.INSERT)
     void save(Employee employee);
 
     /**
@@ -56,28 +56,30 @@ public interface EmployeeMapper {
      * 启用禁用员工账号
      * @param employee
      */
-    @Update("update employee set status=#{status},update_user=#{updateUser},update_time=#{updateTime} where id=#{id}")
+    @Update("update employee set status=#{status},update_user=#{updateUser},update_time=#{updateTime} " +
+            "where id=#{id}")
+    @AutoFill(OperationType.UPDATE)
     void startOrStop(Employee employee);
 
     /**
      * 编辑员工信息
      *
-     * @param employeeDTO
-     * @param updateUserId
-     * @param updateTime
+     * @param employee
      */
-    @Update("update employee set username=#{employeeDTO.username}, name=#{employeeDTO.name}, " +
-            "phone=#{employeeDTO.phone}, sex=#{employeeDTO.sex}, id_number=#{employeeDTO.idNumber}, " +
-            "update_user=#{updateUserId} ,update_time=#{updateTime} " +
-            "where id=#{employeeDTO.id}")
-    void update(@Param("employeeDTO") EmployeeDTO employeeDTO, @Param("updateUserId") Long updateUserId, @Param("updateTime") LocalDateTime updateTime);
+    @Update("update employee set username=#{username}, name=#{name}, " +
+            "phone=#{phone}, sex=#{sex}, id_number=#{idNumber}, " +
+            "update_user=#{updateUser} ,update_time=#{updateTime} " +
+            "where id=#{id}")
+    @AutoFill(OperationType.UPDATE)
+    void update(Employee employee);
 
     /**
      * 修改密码
      *
-     * @param passwordEditDTO
-     * @param updateTime
+     * @param employee
      */
-    @Update("update employee set password=#{passwordEditDTO.newPassword},update_time=#{updateTime} where id=#{passwordEditDTO.empId}")
-    void editPassword(PasswordEditDTO passwordEditDTO, LocalDateTime updateTime);
+    @Update("update employee set password=#{password},update_time=#{updateTime},update_user=#{updateUser}" +
+            " where id=#{id}")
+    @AutoFill(OperationType.UPDATE)
+    void editPassword(Employee employee);
 }

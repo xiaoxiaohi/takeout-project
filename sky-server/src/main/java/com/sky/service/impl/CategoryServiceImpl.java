@@ -43,13 +43,6 @@ public class CategoryServiceImpl implements CategoryService {
         BeanUtils.copyProperties(categoryDTO, category);
         //默认禁用状态
         category.setStatus(StatusConstant.DISABLE);
-        //设置默认属性
-        category.setCreateTime(LocalDateTime.now());
-        category.setUpdateTime(LocalDateTime.now());
-        //设置创建人
-        category.setCreateUser(BaseContext.getCurrentId());
-        //设置修改人
-        category.setUpdateUser(BaseContext.getCurrentId());
         categoryMapper.seve(category);
     }
 
@@ -89,8 +82,6 @@ public class CategoryServiceImpl implements CategoryService {
         Category category =Category.builder()
                 .status(status)
                 .id(id)
-                .updateTime(LocalDateTime.now())
-                .updateUser(BaseContext.getCurrentId())
                 .build();
         categoryMapper.update(category);
     }
@@ -101,10 +92,7 @@ public class CategoryServiceImpl implements CategoryService {
      */
     @Override
     public void update(CategoryDTO categoryDTO) {
-        Category category = Category.builder()
-                .updateTime(LocalDateTime.now())
-                .updateUser(BaseContext.getCurrentId())
-                .build();
+        Category category = new Category();
         BeanUtils.copyProperties(categoryDTO, category);
         categoryMapper.update(category);
     }

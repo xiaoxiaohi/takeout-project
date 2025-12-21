@@ -26,4 +26,5 @@ public class MessageConstant {
     public static final String OPERATION_SCUCCESS = "操作成功";
     //用户名存在
     public static final String NAME_EXIST = "名称已存在";
+    public static final String DISH_NOT_FIND = "菜品不存在";
 }

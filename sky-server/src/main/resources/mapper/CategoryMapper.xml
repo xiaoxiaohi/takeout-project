@@ -21,7 +21,7 @@
                 and name like concat('%',#{name},'%')
             </if>
         </where>
-        order by sort
+        order by sort asc,create_time desc
     </select>
 <!--    根据类型查询-->
     <select id="typeQuery" resultType="com.sky.entity.Category">
@@ -33,7 +33,15 @@
         </where>
         order by sort
     </select>
-<!--    更新分类信息-->
+<!--    批量查询分类信息-->
+    <select id="selectBatchIds" resultType="com.sky.entity.Category">
+        select <include refid="Base_Column_List"/> from category
+        where id in
+        <foreach item="id" collection="categoryIds" separator="," open="(" close=")">
+            #{id}
+        </foreach>
+    </select>
+    <!--    更新分类信息-->
     <update id="update">
         update category
         <set>

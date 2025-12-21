@@ -108,7 +108,7 @@ public class CategoryServiceImpl implements CategoryService {
         Category category =categoryMapper.getById(id);
         //判断当前分类是否关联了菜品或套餐
         if (category.getType().equals(CategoryConstant.DISH_TYPE)){
-            if (dishMapper.getByCategoryId(id)>0)
+            if (dishMapper.countByCategoryId(id)>0)
                 throw new CategoryDeleteErrorException(MessageConstant.CATEGORY_BE_RELATED_BY_DISH);
         }else {
             if (setmealMapper.getByCategoryId(id)>0)

@@ -11,6 +11,7 @@ import org.apache.ibatis.annotations.Select;
 import org.apache.ibatis.annotations.Update;
 
 import java.util.List;
+import java.util.Set;
 
 @Mapper
 public interface CategoryMapper {
@@ -53,6 +54,12 @@ public interface CategoryMapper {
     @Select("select type, name, sort,status, create_time, update_time, create_user, update_user " +
             "from category where id=#{id}")
     Category getById(Long id);
+
+    /**
+     * 根据id批量查询分类
+     * @param categoryIds
+     */
+    List<Category> selectBatchIds(Set<Long> categoryIds);
 
     /**
      * 删除分类

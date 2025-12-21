@@ -77,7 +77,6 @@ public class EmployeeServiceImpl implements EmployeeService {
 
         // 对象拷贝
         BeanUtils.copyProperties(employeeDTO, employee);
-        //TODO 要用AOP实现公共字段填充
         //设置默认密码123456
         //TODO 需要进行md5加密
         employee.setPassword(PasswordConstant.DEFAULT_PASSWORD);

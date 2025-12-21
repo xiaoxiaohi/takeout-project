@@ -7,6 +7,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
+import java.io.IOException;
 import java.sql.SQLIntegrityConstraintViolationException;
 
 /**
@@ -28,7 +29,7 @@ public class GlobalExceptionHandler {
     }
 
     /**
-     * 捕获新增用户的账号重复异常
+     * 捕获名称重复异常
      * @param ex
      * @return
      */
@@ -36,6 +37,17 @@ public class GlobalExceptionHandler {
     public Result exceptionHandler(SQLIntegrityConstraintViolationException ex){
         log.error("异常信息：{}", ex.getMessage());
         return Result.error(MessageConstant.NAME_EXIST);
+    }
+
+    /**
+     * 捕获文件上传异常
+     * @param ex
+     * @return
+     */
+    @ExceptionHandler
+    public Result exceptionHandler(IOException ex){
+        log.error("异常信息：{}", ex.getMessage());
+        return Result.error(ex.getMessage());
     }
 
 }

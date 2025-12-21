@@ -40,7 +40,14 @@
             </set>
         where id = #{id}
     </update>
-<!--    批量删除套餐-->
+    <!--    批量停售套餐-->
+    <update id="beatchStop">
+        update setmeal set status = 0,update_time = #{updateTime},update_user = #{updateUser} where id in
+        <foreach item="id" collection="setmealIds" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </update>
+    <!--    批量删除套餐-->
     <delete id="delete">
         delete from setmeal where id in
         <foreach item="id" collection="ids" open="(" separator="," close=")">
@@ -63,5 +70,14 @@
                     </if>
                 </where>
         order by create_time desc
+    </select>
+    <!-- 批量查询套餐-->
+    <select id="getByIds" resultType="com.sky.entity.Setmeal">
+        select id,category_id,name,price,status,description,image,update_time
+            from setmeal
+            where id in
+            <foreach item="id" collection="ids" open="(" separator="," close=")">
+                #{id}
+            </foreach>
     </select>
 </mapper>

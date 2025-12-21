@@ -7,10 +7,12 @@ import com.sky.constant.StatusConstant;
 import com.sky.dto.SetmealDTO;
 import com.sky.dto.SetmealPageQueryDTO;
 import com.sky.entity.Category;
+import com.sky.entity.Dish;
 import com.sky.entity.Setmeal;
 import com.sky.entity.SetmealDish;
 import com.sky.exception.BaseException;
 import com.sky.mapper.CategoryMapper;
+import com.sky.mapper.DishMapper;
 import com.sky.mapper.SetmealDishMapper;
 import com.sky.mapper.SetmealMapper;
 import com.sky.result.PageResult;
@@ -34,6 +36,9 @@ public class SetmealServiceImpl implements SetmealService {
 
     @Autowired
     private CategoryMapper categoryMapper;
+
+    @Autowired
+    private DishMapper dishMapper;
 
     /**
      * 新增套餐，同时需要保存套餐和菜品的关联关系
@@ -104,7 +109,7 @@ public class SetmealServiceImpl implements SetmealService {
             //先把setmeal复制给vo，此时vo就只剩categoryName没有值
             BeanUtils.copyProperties(setmeal, vo);
 
-            // 从Map中获取分类名称categoryName,插入到vo中
+            // 从Map中获取分类名称categoryName,插入到vo中,此时vo的数据就完整了
             vo.setCategoryName(categoryNameMap.get(setmeal.getCategoryId()));
 
             return vo;
@@ -164,7 +169,23 @@ public class SetmealServiceImpl implements SetmealService {
      */
     @Override
     public void startOrStop(Integer status, Long id) {
-        //TODO启用套餐时要判断套餐内是否有停售的菜品
+        //如果时启用套餐，则判断套餐内是否有停售的菜品
+        if (status.equals(StatusConstant.ENABLE)){
+            //从setmeal_dish表查询套餐内的菜品id
+            List<SetmealDish> setmealDishesDishes = setmealDishMapper.getBySetmealId(id);
+            List<Long> dishIds = setmealDishesDishes.stream()
+                    .map(SetmealDish::getDishId)
+                    .collect(Collectors.toList());
+            //获取所有菜品,并读取所有菜品的售卖状态
+            List<Dish> dishes = dishMapper.getDishByIds(dishIds);
+            for (Dish dish : dishes){
+                if (dish.getStatus().equals(StatusConstant.DISABLE)){
+                    //如果存在停售的菜品，则抛出异常
+                    throw new BaseException(MessageConstant.SETMEAL_ENABLE_FAILED);
+                }
+            }
+        }
+        //如果是停售套餐或前面的逻辑没有抛出异常，则修改setmeal表
         Setmeal setmeal = Setmeal.builder()
                                 .status(status)
                                 .id(id)
@@ -173,13 +194,13 @@ public class SetmealServiceImpl implements SetmealService {
     }
 
     /**
-     * 删除套餐
+     * 删除一个或多个套餐
      * @param ids
      */
     @Override
     @Transactional
     public void delete(String ids) {
-        //TODO套餐启用时不能删除
+        //判断ids是否为空
         if (ids.trim().isEmpty()){
             throw new BaseException(MessageConstant.DELETE_SETMEAL_ERROR);
         }
@@ -187,6 +208,13 @@ public class SetmealServiceImpl implements SetmealService {
         List<Long> idList = Arrays.stream(ids.split(","))
                 .map(Long::parseLong)
                 .collect(Collectors.toList());
+        //套餐启用时不能删除
+        List<Setmeal> setmeals = setmealMapper.getByIds(idList);//获取所有符合的套餐数据
+        for (Setmeal setmeal : setmeals) {
+            if (StatusConstant.ENABLE.equals(setmeal.getStatus())){
+                throw new BaseException(MessageConstant.SETMEAL_ON_SALE);
+            }
+        }
         setmealMapper.delete(idList);//删除setmeal表中传过来的符合的数据
         setmealDishMapper.deleteBatchBySetmealIds(idList);//删除setmeal_dish表中符合的数据
     }

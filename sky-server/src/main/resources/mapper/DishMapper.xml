@@ -64,4 +64,12 @@
                     </where>
             order by create_time  desc
     </select>
+    <!--根据id批量查询菜品-->
+    <select id="getDishByIds" resultType="com.sky.entity.Dish">
+        select id, name, category_id, price,image, description, status,  update_time from dish
+        where id in
+        <foreach item="id" collection="ids" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </select>
 </mapper>

@@ -4,10 +4,10 @@ import com.sky.annotation.AutoFill;
 import com.sky.dto.SetmealPageQueryDTO;
 import com.sky.entity.Setmeal;
 import com.sky.enumeration.OperationType;
-import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Select;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Mapper
@@ -45,6 +45,13 @@ public interface SetmealMapper {
     Setmeal getById(Long id);
 
     /**
+     * 根据id批量查询套餐数据
+     * @param ids
+     * @return
+     */
+    List<Setmeal> getByIds(List<Long> ids);
+
+    /**
      * 修改套餐数据
      * @param setmeal
      */
@@ -56,4 +63,10 @@ public interface SetmealMapper {
      * @param ids
      */
     void delete(List<Long> ids);
+
+    /**
+     * 批量停售套餐
+     * @param setmealIds
+     */
+    void beatchStop(List<Long> setmealIds, LocalDateTime updateTime, Long updateUser);
 }

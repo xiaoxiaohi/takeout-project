@@ -28,4 +28,18 @@ public interface SetmealDishMapper {
      * @param ids
      */
     void deleteBatchBySetmealIds(List<Long> ids);
+
+    /**
+     * 根据菜品id查询关联的套餐id
+     * @param id
+     * @return
+     */
+    @Select("select setmeal_id from setmeal_dish where dish_id = #{id}")
+    List<Long> selectByDishId(Long id);
+
+    /**
+     * 查询菜品有没有关联套餐
+     * @param ids
+     */
+    Integer countByDishIds(List<Long> ids);
 }

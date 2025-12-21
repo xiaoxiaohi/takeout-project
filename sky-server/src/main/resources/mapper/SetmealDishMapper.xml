@@ -18,4 +18,11 @@
             #{id}
         </foreach>
     </delete>
+<!--    查询菜品有没有关联套餐-->
+    <select id="countByDishIds" resultType="java.lang.Integer">
+        select count(*) from setmeal_dish where dish_id in
+        <foreach item="id" index="index" collection="ids" separator="," open="(" close=")">
+            #{id}
+        </foreach>
+    </select>
 </mapper>

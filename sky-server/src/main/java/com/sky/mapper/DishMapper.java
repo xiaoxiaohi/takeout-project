@@ -46,7 +46,14 @@ public interface DishMapper {
     @Select("select id,name,category_id,price,image,description,status,update_time " +
             "from dish " +
             "where id = #{id}")
-    DishVO getByIdWithFlavor(Long id);
+    DishVO getDishById(Long id);
+
+    /**
+     * 根据id批量查询菜品数据
+     * @param ids
+     * @return
+     */
+    List<Dish> getDishByIds(List<Long> ids);
 
     /**
      * 根据分类id查询菜品

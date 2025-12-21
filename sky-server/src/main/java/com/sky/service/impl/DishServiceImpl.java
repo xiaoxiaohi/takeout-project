@@ -4,15 +4,14 @@ import com.github.pagehelper.Page;
 import com.github.pagehelper.PageHelper;
 import com.sky.constant.MessageConstant;
 import com.sky.constant.StatusConstant;
+import com.sky.context.BaseContext;
 import com.sky.dto.DishDTO;
 import com.sky.dto.DishPageQueryDTO;
 import com.sky.entity.Category;
 import com.sky.entity.Dish;
 import com.sky.entity.DishFlavor;
 import com.sky.exception.BaseException;
-import com.sky.mapper.CategoryMapper;
-import com.sky.mapper.DishFlavorMapper;
-import com.sky.mapper.DishMapper;
+import com.sky.mapper.*;
 import com.sky.result.PageResult;
 import com.sky.service.DishService;
 import com.sky.vo.DishVO;
@@ -21,6 +20,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -35,6 +35,12 @@ public class DishServiceImpl implements DishService {
     @Autowired
     private CategoryMapper categoryMapper;
 
+    @Autowired
+    private SetmealDishMapper setmealDishMapper;
+
+    @Autowired
+    private SetmealMapper setmealMapper;
+
     /**
      * 新增菜品和对应的口味
      * @param dishDTO
@@ -45,7 +51,7 @@ public class DishServiceImpl implements DishService {
         Dish dish = new Dish();
         // 对象拷贝
         BeanUtils.copyProperties(dishDTO,dish);
-        // 设置起售状态
+        // 设置起售状态,默认为禁用状态
         dish.setStatus(StatusConstant.DISABLE);
         dishMapper.insert(dish);
         // 获取插入后的id
@@ -150,7 +156,7 @@ public class DishServiceImpl implements DishService {
      */
     @Override
     public DishVO getByIdWithFlavor(Long id) {
-        DishVO dishVO = dishMapper.getByIdWithFlavor(id);//此时还差菜品分类名称和菜品口味
+        DishVO dishVO = dishMapper.getDishById(id);//此时还差菜品分类名称和菜品口味
         if (dishVO != null) {//如果菜品存在，则获取菜品分类名称和菜品口味
             // 获取菜品的口味数据
             List<DishFlavor> flavors = dishFlavorMapper.getByDishId(id);
@@ -228,13 +234,25 @@ public class DishServiceImpl implements DishService {
      * @param id
      */
     @Override
+    @Transactional
     public void startOrStop(Integer status, Long id) {
-        //TODO停售时套餐一起停售
         Dish dish = Dish.builder()
                 .id(id)
                 .status(status)
                 .build();
+        //修改菜品数据
         dishMapper.update(dish);
+        //停售菜品时，将包含当前菜品的套餐停售
+        if (status.equals(StatusConstant.DISABLE)){
+            //根据菜品id到setmeal_dish表中查找包含了菜品id的套餐id
+            List<Long> setmealIds = setmealDishMapper.selectByDishId(id);
+            //补上两个公共字段值
+            LocalDateTime now = LocalDateTime.now();
+            Long updateUser = BaseContext.getCurrentId();
+            //根据套餐id找到相应套餐进行停售
+            setmealMapper.beatchStop(setmealIds,now,updateUser);
+        }
+
     }
 
     /**
@@ -245,12 +263,26 @@ public class DishServiceImpl implements DishService {
     @Transactional
     public void delete(String ids) {
         //处理数据
+        if (ids.trim().isEmpty()){//数据为空直接返回
+            throw new BaseException(MessageConstant.DISH_DELETE_ERROR);
+        }
         List<Long> list = Arrays.stream(ids.split(","))
                 .map(Long::parseLong)
                 .collect(Collectors.toList());
-        //TODO菜品在售时不允许删除
-        dishMapper.delete(list);
-        dishFlavorMapper.deleteBatchByIds(list);
+        //1.菜品在售时不允许删除
+        List<Dish> dishList =dishMapper.getDishByIds(list);//获取要删除的菜品的数据
+        //遍历菜品数据,判断是否在售,在售不允许删除
+        for (Dish dish : dishList){
+            if (dish.getStatus().equals(StatusConstant.ENABLE)){
+                throw new BaseException(MessageConstant.DISH_ON_SALE);
+            }
+        }
+        //2.菜品关联了套餐时不允许删除
+        if (setmealDishMapper.countByDishIds(list) > 0)
+            throw new BaseException(MessageConstant.DISH_BE_RELATED_BY_SETMEAL);
+        //3.删除菜品数据
+        dishMapper.delete(list);//删除菜品数据
+        dishFlavorMapper.deleteBatchByIds(list);//删除菜品口味数据
     }
 
 

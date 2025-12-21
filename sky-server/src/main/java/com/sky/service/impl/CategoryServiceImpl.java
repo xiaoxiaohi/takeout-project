@@ -111,7 +111,7 @@ public class CategoryServiceImpl implements CategoryService {
             if (dishMapper.countByCategoryId(id)>0)
                 throw new CategoryDeleteErrorException(MessageConstant.CATEGORY_BE_RELATED_BY_DISH);
         }else {
-            if (setmealMapper.getByCategoryId(id)>0)
+            if (setmealMapper.countByCategoryId(id)>0)
                 throw new CategoryDeleteErrorException(MessageConstant.CATEGORY_BE_RELATED_BY_SETMEAL);
         }
         //删除分类

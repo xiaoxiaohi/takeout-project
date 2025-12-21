@@ -24,7 +24,8 @@ public class MessageConstant {
     public static final String ORDER_STATUS_ERROR = "订单状态错误";
     public static final String ORDER_NOT_FOUND = "订单不存在";
     public static final String OPERATION_SCUCCESS = "操作成功";
-    //用户名存在
     public static final String NAME_EXIST = "名称已存在";
     public static final String DISH_NOT_FIND = "菜品不存在";
+    public static final String SETMEAL_NOT_FIND = "套餐不存在";
+    public static final String DELETE_SETMEAL_ERROR = "请选择要删除的套餐";
 }

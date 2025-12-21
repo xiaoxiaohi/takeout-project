@@ -44,7 +44,7 @@ public class DishController {
         @GetMapping("/page")
         @ApiOperation("菜品查询")
         public Result<PageResult> pageQuery(DishPageQueryDTO dishPageQueryDTO){
-            log.info("菜品查询：{}", dishPageQueryDTO);
+            log.info("菜品分页查询：{}", dishPageQueryDTO);
             PageResult pageResult = dishService.pageQuery(dishPageQueryDTO);
             return Result.success(pageResult);
         }
